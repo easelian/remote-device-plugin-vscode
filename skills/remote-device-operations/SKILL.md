@@ -46,7 +46,8 @@ that it is needed.
 4. Call `device_info` and inspect returned roots, capabilities, `allow_write`,
    `allow_shell`, limits, and browser availability. Tools advertised by the
    Server may not be enabled on this device or for this account. Browser tools
-   are off unless the account owner turned them on in RDH account settings.
+   are off by default per device. Only the owner with active Pro may use them.
+   See [browser access](references/browser.md) for the device switch and local policy.
 
 ## Respect the task and execution boundary
 
