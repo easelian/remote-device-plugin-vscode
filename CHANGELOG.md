@@ -6,6 +6,13 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-12-12
+
+### Changed
+
+- Documented that browser access is off by default. Only a device owner with
+  active Pro can use it after enabling it for that device.
+
 ### Fixed
 
 - Credential locking handles Windows `EACCES` bind failures, checks for an
