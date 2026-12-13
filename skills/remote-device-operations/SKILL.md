@@ -42,8 +42,9 @@ that it is needed.
    An empty list can be valid. If the list is complete and the target is missing,
    check the account and [Devices](https://rdh.easelian.com/devices) before
    suggesting [Agent installation](https://easelian.com/). Pairing requires
-   explicit approval. Shared access requires an accepted invitation and an
-   active paid subscription for the member. A one-time pass does not qualify.
+   explicit approval. Shared access requires an accepted invitation and
+   active Pro for both the owner and the member. One-time Pro purchases and
+   subscriptions qualify. Credits alone do not. Only the owner can use the browser.
 3. Prefer `connection_status`. With `unknown`, connectivity is unconfirmed even
    if `online` is false. Older servers can omit completeness fields and report
    only `online`. Select a returned online device matching the request. Ask if
