@@ -6,6 +6,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.1.6] - 2026-12-13
+
+### Changed
+
+- Clarified sharing in the bundled skill. Both the owner and member need active
+  Pro from a one-time purchase or subscription. Credits alone do not qualify.
+  Browser tools remain available only to the owner.
+
 ## [0.1.5] - 2026-12-12
 
 ### Changed
@@ -146,7 +154,9 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 - Last release published without a changelog. See the Git history and GitHub
   releases for earlier changes.
 
-[Unreleased]: https://github.com/easelian/remote-device-plugin-vscode/compare/v0.1.3...HEAD
+[Unreleased]: https://github.com/easelian/remote-device-plugin-vscode/compare/v0.1.6...HEAD
+[0.1.6]: https://github.com/easelian/remote-device-plugin-vscode/compare/v0.1.5...v0.1.6
+[0.1.5]: https://github.com/easelian/remote-device-plugin-vscode/compare/v0.1.4...v0.1.5
 [0.1.3]: https://github.com/easelian/remote-device-plugin-vscode/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/easelian/remote-device-plugin-vscode/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/easelian/remote-device-plugin-vscode/compare/v0.1.0...v0.1.1
