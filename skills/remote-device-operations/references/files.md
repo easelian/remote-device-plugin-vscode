@@ -67,4 +67,7 @@ Search is literal: `*.txt` searches those characters, not a glob or regex.
 For larger searches, use supported `start_search`, `get_search_results`,
 `list_searches`, and `stop_search`. `start_search.pattern` only accepts `literal`;
 the search text still belongs in `query`. Follow offsets and report truncation.
+Starting or stopping a managed search changes task state, even for a
+`readonly` member. Use the [receipt procedure](recovery.md) if the outcome
+matters. Retain `search_id` and inspect `list_searches` after a lost response.
 Stop a search only when the task calls for cancellation.
