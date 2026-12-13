@@ -36,18 +36,29 @@ that it is needed.
    and complete OAuth for the connection selected in the current session.
    Never request passwords, tokens, or pairing secrets in chat, read local
    credential stores, or invent an Authorization header.
-2. Call `list_devices`. An empty list is a valid authenticated result, not a
-   connection failure. Only when the list is empty or lacks the device the user
-   wants, refer the user to https://rdh.easelian.com for device management and
-   https://easelian.com/ for Agent installation. Pairing a new device requires
-   the user's explicit approval and the same Hub account.
-3. Select only a returned device matching the user's request. Ask when the
-   target is ambiguous. Do not switch devices or accounts because one is offline.
-4. Call `device_info` and inspect returned roots, capabilities, `allow_write`,
-   `allow_shell`, limits, and browser availability. Tools advertised by the
-   Server may not be enabled on this device or for this account. Browser tools
-   are off by default per device. Only the owner with active Pro may use them.
-   See [browser access](references/browser.md) for the device switch and local policy.
+2. Call `list_devices`. If `complete: false` or `unavailable_cells` is nonempty,
+   report partial results. A missing device may be temporarily unreachable.
+   If selection depends on a complete list, refresh or ask for clarification.
+   An empty list can be valid. If the list is complete and the target is missing,
+   check the account and [Devices](https://rdh.easelian.com/devices) before
+   suggesting [Agent installation](https://easelian.com/). Pairing requires
+   explicit approval. Shared access requires an accepted invitation and an
+   active paid subscription for the member. A one-time pass does not qualify.
+3. Prefer `connection_status`. With `unknown`, connectivity is unconfirmed even
+   if `online` is false. Older servers can omit completeness fields and report
+   only `online`. Select a returned online device matching the request. Ask if
+   ambiguous. Never substitute another device or account.
+4. For device operations, call `device_info`. Check `access_role` from the list,
+   roots, `allow_write`, `allow_shell`, `hardening.effective_operations`,
+   read-only roots and limits. The caller's role and local policy both apply.
+   A `readonly` member can read and search. An `operator` can also change files
+   and run commands when allowed. Members may manage only their own jobs under
+   the current grant. [Browser access](references/browser.md) is off by default
+   and requires the owner with active Pro and local support.
+5. For version questions use `agent_version` when reported. `online_update_status`
+   describes console support. `supported` does not imply a newer version exists.
+   `owner_required` directs the owner to the console. No public MCP tool updates
+   the Agent. Do not infer an Agent version from the OS release.
 
 ## Respect the task and execution boundary
 
@@ -79,7 +90,8 @@ Read the relevant reference before operating:
 - [Operation receipts and recovery](references/recovery.md): preparing changes, uncertain results, authentication and quota.
 
 On a device advertising `operation_receipts`, reserve an operation ID before a
-command, process input or termination, or a file change with further effects.
+command, process input or termination, a managed search start or stop when its
+outcome matters, or a file change with further effects.
 For `browser_do`, the Server reserves one automatically. Reserve it first if you
 need the exact ID before dispatch. For an ordinary file change whose final
 content you verify by reading back, you may skip the reservation. When you call

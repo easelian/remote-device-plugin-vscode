@@ -215,6 +215,26 @@ test('a redirect cannot carry the bearer token elsewhere', async (t) => {
   assert.equal(f.requests.length, 1);
 });
 
+test('lost tool responses recommend recovery without replay', async (t) => {
+  const f = await fixture(t, (req, res, message, count) => {
+    if (count === 1) {
+      req.socket.destroy();
+    } else {
+      res.writeHead(503).end('private upstream text');
+    }
+    return true;
+  });
+  for (const id of [1, 2]) {
+    const response = await f.call({ jsonrpc: '2.0', id, method: 'tools/call', params: {} });
+    assert.equal(response.status, id === 1 ? 502 : 503);
+    const { error } = await response.json();
+    assert.match(error.message, /unconfirmed.*receipt/);
+    assert.doesNotMatch(error.message, /private upstream/);
+    assert.equal(f.requests.length, id);
+  }
+  assert.doesNotMatch(f.logs.join(' '), /did not reach/);
+});
+
 test('a failed request is answered as an error and the next one works', async (t) => {
   const f = await fixture(t, (req, res, message, count) => {
     if (count === 2) {

@@ -55,7 +55,7 @@ Search for **Remote Device Hub** in the Command Palette.
 | RDH tools do not appear in chat | Run **Sign In**: the RDH server is listed only while you are signed in. Then check in **MCP: List Servers** that it is started, and in the tool picker that its tools are enabled. In Remote SSH, install the extension on the SSH host. |
 | Tool search finds RDH, but a child agent says the tool does not exist | Run the device task directly in the default Agent. Child agents can have a different tool scope; this message alone does not establish a sign-in failure. |
 | Sign-in does not finish | Run **Sign In** again. If VS Code offers **Copy Link**, open the link in your local browser. In Remote SSH, keep the window connected until the browser returns. |
-| No devices are listed, or a device is offline | Check that you signed in with the account the device is paired to, and that the Agent is running on the device. |
+| No devices are listed, or a device is offline | Check for a partial list or unknown connection status first. For a complete list, verify the RDH account, sharing access and Agent status. |
 | VS Code shows its own sign-in for RDH, such as **Dynamic Client Registration not supported** | Cancel it. It comes from another RDH entry, such as the agent plugin or a server you configured by hand, and not from this extension. Disable that entry in **MCP: List Servers**. |
 | A command timed out and you cannot tell whether it ran | It may have run. Ask the agent to check the operation or call status before running it again. |
 

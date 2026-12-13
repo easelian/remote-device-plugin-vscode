@@ -8,8 +8,9 @@ or on correlating a receipt from `list_operations`.
 
 Reserve an ID when the task needs to establish what the call itself did, not
 only what state exists now: `start_process`, `write_process_stdin`,
-`terminate_process`, a consequential `browser_do` call, and a file change that
-triggers further effects or whose final state cannot be read back reliably.
+`terminate_process`, `start_search`, `stop_search`, a consequential `browser_do`
+call, and file changes that trigger further effects or cannot be verified by
+reading back the final content.
 The Server automatically reserves a receipt for `browser_do` if you omit
 `operation_id`. Reserve it first when you need its exact ID before dispatch.
 For an ordinary file change where only the final content matters and you verify
@@ -34,12 +35,29 @@ Apply the receipt flow only when both the tool and device support it. Lack of
 receipt support is distinct from a rejected preparation request: do not drop
 the ID or bypass a denial to force a change through.
 
-For a device call without an operation receipt, use `get_call_status` with the
-returned `support_id`, or `list_calls` if it was lost. Device call history does
-not cover `list_devices`; refer to account activity for that support ID.
-An `unknown` outcome remains uncertain. Inspect the relevant file, known job,
-or browser session before considering a new action. If uncertainty remains,
-explain it and ask before a potentially duplicate side effect.
+## Resolve a lost response
+
+Use `get_call_status` with `device_id` and `support_id` for ordinary device
+calls or `list_calls` on that device if the response was lost. These summaries
+can expire. For `list_devices` keep any `support_id` for support and refresh
+the list if needed. There is no device history page for this lookup. Check
+`complete`, `unavailable_cells` and `connection_status` before diagnosing
+a missing or offline device.
+
+| Receipt state | Next step |
+| --- | --- |
+| `prepared` | The reservation exists. Submit the intended authorized call once if it has not been sent. |
+| `pending`, `running` | Wait and query with backoff. Do not resubmit. |
+| `not_sent` | Resolve the rejection before preparing a new ID for a still-authorized action. |
+| `succeeded`, `failed` | Inspect the summary and actual state. A start receipt does not prove job completion. |
+| `unknown` | Inspect the affected file, job or session. Explain remaining uncertainty before any further change. |
+
+Never reuse an expired ID. Missing evidence after expiry, revocation or a
+new sharing grant cannot establish non-execution. A disconnect, HTTP error
+or a client's retry hint can occur after execution. Recover before retrying.
+For `result_too_large` reduce a read range or recover a change from its receipt.
+
+## Other failures
 
 - Authentication failure: sign in again the way the connection step in
   `SKILL.md` describes for this host. Do not read credentials or replay refresh

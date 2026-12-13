@@ -12,9 +12,9 @@ Use `start_process` for an authorized command and retain its returned `job_id`.
 A successful start receipt covers the start call; it does not establish the
 command's exit status. `wait_seconds` bounds only the initial response wait:
 0 to 5 seconds, default 1. It cannot wait out a long command. `timeout_seconds`
-limits job runtime: at least 1 and at most the `max_process_seconds` returned
-by `device_info`. The default is 300. On a device whose maximum is lower, pass
-an explicit value within that maximum instead of relying on the default.
+limits job runtime. When omitted, the effective default is the smaller of
+300 seconds and `device_info.max_process_seconds`. An explicit value must be
+at least 1 and fit both the device limit and the current tool schema.
 A job can still be running when the initial wait ends.
 
 When the task requires the command result, use `read_process` until a terminal

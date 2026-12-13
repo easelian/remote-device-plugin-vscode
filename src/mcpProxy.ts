@@ -148,14 +148,21 @@ export class McpProxy implements vscode.Disposable {
     }
     const body = Buffer.concat(chunks);
     let id: string | number | undefined;
+    let toolCall = false;
     try {
       const parsed: unknown = JSON.parse(body.toString('utf8'));
       if (typeof parsed === 'object' && parsed !== null && 'id' in parsed) {
+        toolCall = 'method' in parsed && parsed.method === 'tools/call';
         id = typeof parsed.id === 'string' || typeof parsed.id === 'number' ? parsed.id : undefined;
       }
     } catch {
       // Not JSON (GET, DELETE): there is no request id to echo.
     }
+
+    const failure = (message: string) =>
+      toolCall
+        ? `${message} Execution is unconfirmed. For changes, check the receipt or device state before retrying.`
+        : message;
 
     // Refresh happens here, before dispatch; the request is sent once.
     const token = await this.auth.getToken();
@@ -197,9 +204,9 @@ export class McpProxy implements vscode.Disposable {
       });
     } catch {
       if (!controller.signal.aborted) {
-        this.log.warn('MCP request did not reach RDH. Check connectivity.');
+        this.log.warn('No MCP response received. Delivery is unconfirmed.');
       }
-      this.reject(response, 502, id, 'Remote Device Hub could not be reached. Try again.');
+      this.reject(response, 502, id, failure('No response from Remote Device Hub.'));
       return;
     }
     if (upstream.status === 401) {
@@ -212,7 +219,7 @@ export class McpProxy implements vscode.Disposable {
     }
     if (upstream.status >= 300 && upstream.status < 400) {
       void upstream.body?.cancel().catch(() => {});
-      this.reject(response, 502, id, 'Unexpected redirect from Remote Device Hub.');
+      this.reject(response, 502, id, failure('Unexpected redirect from Remote Device Hub.'));
       return;
     }
     if (!upstream.ok) {
@@ -222,7 +229,7 @@ export class McpProxy implements vscode.Disposable {
         response,
         upstream.status,
         id,
-        `Remote Device Hub returned HTTP ${upstream.status}.`,
+        failure(`Remote Device Hub returned HTTP ${upstream.status}.`),
       );
       return;
     }
