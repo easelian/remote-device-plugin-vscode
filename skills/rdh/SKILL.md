@@ -1,5 +1,5 @@
 ---
-name: remote-device-operations
+name: rdh
 description: Operate paired Linux, macOS, and Windows devices through Remote Device Hub (RDH) MCP tools. Use for remote device status, files, commands, managed jobs, and supported browser tasks. Use when the user refers to RDH, a remote or paired device, or which devices are online. Start with `list_devices`. Not for unrelated local workspace operations.
 ---
 

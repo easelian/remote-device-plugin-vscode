@@ -83,9 +83,9 @@ test('plugin skills are well formed and match the extension contribution', () =>
 });
 
 test('the packaged skill has one identity and includes every referenced procedure', () => {
-  const directory = path.join(root, 'skills/remote-device-operations');
+  const directory = path.join(root, 'skills/rdh');
   const text = fs.readFileSync(path.join(directory, 'SKILL.md'), 'utf8');
-  assert.equal(frontmatter(text, 'SKILL.md').name, 'remote-device-operations');
+  assert.equal(frontmatter(text, 'SKILL.md').name, 'rdh');
   for (const [, reference] of text.matchAll(/\]\((references\/[^)]+)\)/g)) {
     assert.ok(fs.statSync(path.join(directory, reference)).isFile(), reference);
   }

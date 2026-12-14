@@ -54,7 +54,7 @@
   "contributes": {
     "chatSkills": [
       {
-        "path": "./skills/remote-device-operations/SKILL.md"
+        "path": "./skills/rdh/SKILL.md"
       }
     ],
     "mcpServerDefinitionProviders": [
