@@ -6,18 +6,16 @@ supported change whether or not an ID was reserved. Reserving one first with
 lost. Without it, recovery depends on an ID returned with the result or error,
 or on correlating a receipt from `list_operations`.
 
-Reserve an ID when the task needs to establish what the call itself did, not
-only what state exists now: `start_process`, `write_process_stdin`,
-`terminate_process`, `start_search`, `stop_search`, a consequential `browser_do`
-call, and file changes that trigger further effects or cannot be verified by
-reading back the final content.
-The Server automatically reserves a receipt for `browser_do` if you omit
-`operation_id`. Reserve it first when you need its exact ID before dispatch.
-For an ordinary file change where only the final content matters and you verify
-it by reading back, the reservation may be skipped. Skipping it
-never permits a blind retry: after a lost response, use the receipt, call
-history, or state inspection first, and do not repeat a change whose outcome is
-uncertain.
+Call the authorized tool directly by default. Keep its `operation_id` and
+`support_id`. If the reply is lost, correlate `list_operations` on that
+device by tool, time and any known identifiers. Do not assume the newest
+receipt is yours. If several match, inspect the resulting state or leave
+the outcome unknown. Never replay an uncertain action to recover output.
+
+Reserve an ID first when exact recovery needs to survive a lost reply, for
+example before an irreversible submit or when indistinguishable operations
+may overlap. This option applies to commands, file changes, managed searches,
+browser actions and local MCP calls that accept `operation_id`.
 
 1. Call `prepare_operation` with `device_id` and `operation`: the target tool's
    exact name from the current enum, without a host-added namespace. Read-only
