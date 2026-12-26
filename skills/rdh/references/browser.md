@@ -56,9 +56,11 @@ session with `{"close": true}` when the task is done.
 
 ## Saved profiles and editing
 
-Sessions use temporary profiles by default. When explicitly requested and
-`persistent_profiles` is enabled, use `browser_read` with `what: "profiles"`
-to check saved profiles. On a new session use an open step such as
+Sessions use temporary profiles by default. Only use a saved profile when the
+user requests it and `device_info.capabilities.browser.v2.named_profiles` is
+true (`profiles` includes `named`). Check the selected browser's availability.
+Use `browser_read` with `what: "profiles"` to list saved profiles.
+On a new session use an open step such as
 `{"open":"https://example.com","profile":"work","browser":"firefox"}`.
 The default engine is `chromium`. With a session already open, pass
 `session: "new"` at the tool level. Saved login state survives closing.

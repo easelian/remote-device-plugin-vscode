@@ -42,6 +42,19 @@ the list if needed. There is no device history page for this lookup. Check
 `complete`, `unavailable_cells` and `connection_status` before diagnosing
 a missing or offline device.
 
+`recovered: true` is a receipt, not the original response. `result_summary`
+is bounded and may be empty. A missing field is not evidence of failure or of
+non-execution. Use only identifiers returned for this device and this action:
+
+- With `job_id`, call `read_process` from the last known `next_offset`, or
+  zero if no output was received. With `search_id`, use `get_search_results`.
+- If the ID is missing, `list_processes` or `list_searches` may help identify
+  the task. Do not infer identity from recency alone. If still ambiguous, stop
+  and report the uncertainty. Never send input to or terminate a guessed job.
+- For a file change, read back the target and check content or whole-file hash.
+  For a browser action, inspect the intended session and site state. A local MCP
+  result may be unavailable; do not claim upstream success from a Hub receipt.
+
 | Receipt state | Next step |
 | --- | --- |
 | `prepared` | The reservation exists. Submit the intended authorized call once if it has not been sent. |

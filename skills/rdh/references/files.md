@@ -8,6 +8,7 @@ by purpose:
 | --- | --- |
 | Metadata | `file_info` returns an opaque `fingerprint`, not a content hash |
 | Browse or tail bytes | `read_file_chunk` returns a bounded range, without whole-file SHA-256 |
+| Several independent previews | `read_multiple_files` batches reads under one root |
 | Edit baseline | `read_file` returns current text and the whole-file `sha256`, even when the text is paginated |
 
 Pass the returned `read_file.sha256` unchanged as `expected_sha256`;
@@ -40,6 +41,10 @@ byte of the range. When it is greater than 0, earlier content exists, even if
 For `read_file_chunk`, use the advertised `encoding`: `text` for previews,
 `base64` for exact bytes, or `both`. Invalid or split UTF-8 can produce replacement
 characters; inspect `utf8_valid` and use `content_base64` when exact bytes matter.
+If `utf8_valid: false`, do not copy replacement characters into an edit. If
+`both` omits the exact bytes, request `base64` for the same range when supported.
+Check the fingerprint before combining ranges. If it changes, restart the read;
+never splice different file versions or treat a fingerprint as an edit hash.
 A whole-file hash does not mean the displayed text is complete: read the
 relevant ranges before choosing an edit or constructing replacement content.
 Do not request secret files for an unrelated task.
@@ -66,7 +71,10 @@ filename substrings; with `content: true`, it searches UTF-8 file contents.
 Search is literal: `*.txt` searches those characters, not a glob or regex.
 For larger searches, use supported `start_search`, `get_search_results`,
 `list_searches`, and `stop_search`. `start_search.pattern` only accepts `literal`;
-the search text still belongs in `query`. Follow offsets and report truncation.
+the search text still belongs in `query`. For `queued` or `running`, an empty
+page can have an unchanged `next_offset`. Wait with backoff and continue that
+search, not a new one. Read until the cursor is null or the task is satisfied.
+Report `truncated_reason` and skipped entries; do not claim exhaustive results.
 Starting or stopping a managed search changes task state, even for a
 `readonly` member. Use the [receipt procedure](recovery.md) if the outcome
 matters. Retain `search_id` and inspect `list_searches` after a lost response.
