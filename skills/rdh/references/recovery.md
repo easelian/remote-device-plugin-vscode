@@ -39,7 +39,7 @@ Use `get_call_status` with `device_id` and `support_id` for ordinary device
 calls or `list_calls` on that device if the response was lost. These summaries
 can expire. For `list_devices` keep any `support_id` for support and refresh
 the list if needed. There is no device history page for this lookup. Check
-`complete`, `unavailable_cells` and `connection_status` before diagnosing
+`complete` and `connection_status` before diagnosing
 a missing or offline device.
 
 `recovered: true` is a receipt, not the original response. `result_summary`
@@ -95,7 +95,7 @@ For `result_too_large` reduce a read range or recover a change from its receipt.
 
 Report authentication, host loading, routing, and device errors separately.
 Do not interpret an empty device list as a connection failure or a missing
-browser tool as an Agent crash. Only a complete empty inventory with no
-unavailable regions warrants [Connect a computer](https://rdh.easelian.com/connect).
+browser tool as an Agent crash. Only a complete empty inventory
+warrants [Connect a computer](https://rdh.easelian.com/connect).
 If authorization expired, reconnect from the original client. Keep existing
 pairings. After setup, refresh discovery without replaying pending mutations.

@@ -18,7 +18,7 @@ refresh `device_info` and check the requested operation before resuming.
 | What roots or permissions does my device have? | `list_devices`, then `device_info` on the selected ID. |
 | Run a command | `list_devices`, `device_info`, then `start_process` if allowed. Read the same job only as needed. |
 
-1. Check `complete` and `unavailable_cells`. A partial list can omit another
+1. Check `complete` before concluding a device is missing. A partial list can omit another
    match. Refresh before relying on uniqueness. If still partial, report the
    limitation; do not guess or recommend pairing based on a missing row.
 2. An exact returned `device_id` identifies a device. Otherwise match only
