@@ -29,9 +29,10 @@ refresh `device_info` and check the requested operation before resuming.
 3. Prefer `connection_status`. `unknown` is not offline. If a legacy list has
    only `online`, confirm details before acting. Refresh after an account,
    connection, role or policy change. Never carry authorization across turns.
-4. A complete empty list can be valid. Check the account and [Devices](https://rdh.easelian.com/devices)
-   before suggesting [Agent installation](https://easelian.com/). Pairing needs
-   explicit approval. Report `agent_version`, not the OS or protocol version.
+4. For a confirmed empty list offer [Connect a computer](https://rdh.easelian.com/connect)
+   on the target computer. Keep codes on the pairing page. Check the account
+   and invitations there. An accessible shared computer counts. For offline
+   devices restart the existing Agent. Pairing needs explicit approval. Report `agent_version`, not the OS or protocol version.
    `online_update_status: supported` is not an update notification. Only the
    owner can manage updates in the console; there is no MCP update tool.
 

@@ -95,4 +95,7 @@ For `result_too_large` reduce a read range or recover a change from its receipt.
 
 Report authentication, host loading, routing, and device errors separately.
 Do not interpret an empty device list as a connection failure or a missing
-browser tool as an Agent crash.
+browser tool as an Agent crash. Only a complete empty inventory with no
+unavailable regions warrants [Connect a computer](https://rdh.easelian.com/connect).
+If authorization expired, reconnect from the original client. Keep existing
+pairings. After setup, refresh discovery without replaying pending mutations.
