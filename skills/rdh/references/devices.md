@@ -4,8 +4,12 @@
 
 Use `list_devices` with `{}`. The directory contains identity, access role and
 connection status. Online rows may also include `os` and `agent_version`.
-Older servers may report these under `capabilities`. Never infer authorization
-from the directory, even if a legacy response includes permissions.
+Older servers may report these under `capabilities`. If a required permission
+is false, stop. For owners, show the selected device's `permissions.settings_url`.
+If `online_edit` is false, check local policy and Agent support. Do not open or
+change permissions for the user. A missing field is unknown. A positive summary
+still requires the current device policy and client approval. After a grant,
+refresh `device_info` and check the requested operation before resuming.
 
 | Request | Calls for a fresh request |
 | --- | --- |
