@@ -75,11 +75,29 @@ The extension ships its own copy and builds without sibling repositories.
 
 `npm test` validates `plugin.json`, `mcp.json`, and every `SKILL.md`, and requires the plugin version to equal the extension version. To try the package in VS Code, register this checkout with the experimental `chat.pluginLocations` setting, start a Copilot session, and run `/remote-device-hub:rdh`.
 
+## Continuous integration
+
+Pushes to `main` and manual releases call [Extension CI](.github/workflows/ci.yml)
+from [Release VSIX](.github/workflows/release.yml). Other branch pushes and pull
+requests run Extension CI directly. Tag pushes do not start another run.
+
+- Ubuntu runs style checks and tests for every change.
+- Markdown under `docs/` and `skills/`, the README, changelog, contribution guide,
+  and version-only edits to the three manifests need only Ubuntu.
+- All other changes also run macOS and Windows tests. Windows includes a native
+  port conflict test. A missing comparison base selects all three platforms.
+
 ## Releasing
 
-Bump the version in `package.json`, `package-lock.json`, and `plugin.json`, move the `CHANGELOG.md` entries under the new version, and push to `main`.
+Bump the version in `package.json`, `package-lock.json`, and `plugin.json`, move
+the `CHANGELOG.md` entries under the new version, and push to `main`.
 
-The [Release VSIX workflow](.github/workflows/release.yml) compares the `package.json` version before and after each push to `main` that touches the manifest. It skips unchanged versions and existing GitHub Releases. Tag pushes do not trigger it. For a new version, it checks style, runs the tests, packages the VSIX, creates the GitHub Release, and publishes the same file to the VS Code Marketplace.
+Automatic publication requires a version change across the push and no existing
+GitHub Release for that version. For a release, the platform selection covers
+the changes since the previous published tag, including earlier pushes. The
+release job waits for all selected checks on the exact commit to pass. It then
+packages one VSIX on Ubuntu and publishes the same file to GitHub and the
+VS Code Marketplace.
 
 Publishing uses Marketplace Trusted Publishing, so the repository stores no publishing secret. It needs a policy on the `easelian` publisher, under **Trusted Publishing** in the [publisher management page](https://marketplace.visualstudio.com/manage/publishers/), with repository owner `easelian`, repository `remote-device-plugin-vscode`, workflow `release.yml`, and no environment. Without it, the release is still created and only the publishing step fails.
 
