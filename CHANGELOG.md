@@ -6,6 +6,19 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.1.7] - 2026-12-30
+
+### Changed
+
+- Renamed the bundled skill from `remote-device-operations` to `rdh`. Update
+  any prompts or instructions that refer to the old name.
+- Updated the skill to distinguish offline devices from incomplete device
+  lists and to offer pairing only when a complete list is empty.
+- The skill now checks device permissions before requesting tool approval and
+  directs owners to device settings when access is disabled.
+- Added guidance for using approved device-local MCP tools and checking
+  operation receipts before retrying interrupted work.
+
 ## [0.1.6] - 2026-12-13
 
 ### Changed
@@ -154,7 +167,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 - Last release published without a changelog. See the Git history and GitHub
   releases for earlier changes.
 
-[Unreleased]: https://github.com/easelian/remote-device-plugin-vscode/compare/v0.1.6...HEAD
+[Unreleased]: https://github.com/easelian/remote-device-plugin-vscode/compare/v0.1.7...HEAD
+[0.1.7]: https://github.com/easelian/remote-device-plugin-vscode/compare/v0.1.6...v0.1.7
 [0.1.6]: https://github.com/easelian/remote-device-plugin-vscode/compare/v0.1.5...v0.1.6
 [0.1.5]: https://github.com/easelian/remote-device-plugin-vscode/compare/v0.1.4...v0.1.5
 [0.1.3]: https://github.com/easelian/remote-device-plugin-vscode/compare/v0.1.2...v0.1.3
