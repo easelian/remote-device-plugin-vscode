@@ -79,8 +79,8 @@ The extension ships its own copy and builds without sibling repositories.
 
 Bump the version in `package.json`, `package-lock.json`, and `plugin.json`, move the `CHANGELOG.md` entries under the new version, and push to `main`.
 
-`.github/workflows/release.yml` does the rest. When `package.json` names a version that has no GitHub Release, it checks style, runs the tests, packages the VSIX, creates the release `v<version>`, and publishes that same file to the VS Code Marketplace. A push that does not change the version does nothing.
+The [Release VSIX workflow](.github/workflows/release.yml) compares the `package.json` version before and after each push to `main` that touches the manifest. It skips unchanged versions and existing GitHub Releases. Tag pushes do not trigger it. For a new version, it checks style, runs the tests, packages the VSIX, creates the GitHub Release, and publishes the same file to the VS Code Marketplace.
 
 Publishing uses Marketplace Trusted Publishing, so the repository stores no publishing secret. It needs a policy on the `easelian` publisher, under **Trusted Publishing** in the [publisher management page](https://marketplace.visualstudio.com/manage/publishers/), with repository owner `easelian`, repository `remote-device-plugin-vscode`, workflow `release.yml`, and no environment. Without it, the release is still created and only the publishing step fails.
 
-To publish a version whose release already exists, run the workflow by hand from `main` under **Actions > Release VSIX > Run workflow**. It downloads the VSIX from the release and publishes it. A version already on the Marketplace is skipped.
+To run manually, select **Actions > Release VSIX > Run workflow** on `main`. This publishes the current manifest version even without a version change. An existing GitHub Release supplies the VSIX for a Marketplace retry. If only the tag exists, the workflow builds from that tag. Otherwise it builds from the selected commit on `main`. The Marketplace step skips duplicate versions.
