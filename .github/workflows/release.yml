@@ -1,107 +1,67 @@
 name: Release VSIX
+run-name: ${{ github.event_name == 'workflow_dispatch' && 'Manual VSIX release' || 'Main CI and release check' }}
 
 on:
   push:
     branches: [main]
-    paths: [package.json]
   workflow_dispatch:
 
 permissions:
-  contents: write
-  # Marketplace Trusted Publishing exchanges this job's OIDC token for a
-  # short-lived publishing credential. No publishing secret is stored.
-  id-token: write
+  contents: read
 
 jobs:
+  ci:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
+
   release:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || !github.event.created)
+    needs: ci
+    if: >-
+      needs.ci.result == 'success' &&
+      (needs.ci.outputs.mode == 'build' || needs.ci.outputs.mode == 'download')
     concurrency: vsix-release
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          ref: ${{ needs.ci.outputs.revision }}
           persist-credentials: false
-
-      - name: Choose the release source
-        id: plan
-        shell: bash
-        env:
-          BEFORE: ${{ github.event.before }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          version=$(node -p 'require("./package.json").version')
-          [[ "$version" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]] || exit 1
-          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
-            previous=$(git show "$BEFORE:package.json" | node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).version')
-            if [[ "$previous" == "$version" ]]; then
-              echo "Version $version is unchanged. Skipping release."
-              exit 0
-            fi
-          fi
-
-          tag="v$version"
-          releases=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name')
-          if grep -Fxq "$tag" <<< "$releases"; then
-            [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]] || exit 0
-            mode=download
-          else
-            mode=build
-            # Never attach a build from a newer main to an older tag.
-            if git show-ref --verify --quiet "refs/tags/$tag"; then
-              git checkout --detach "refs/tags/$tag"
-              [[ "$(node -p 'require("./package.json").version')" == "$version" ]] || exit 1
-            fi
-          fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          echo "mode=$mode" >> "$GITHUB_OUTPUT"
-
       - name: Setup Node
-        if: steps.plan.outputs.mode
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
 
       - name: Install dependencies
-        if: steps.plan.outputs.mode
         run: npm ci --ignore-scripts --no-audit --no-fund
 
-      - name: Check code style
-        if: steps.plan.outputs.mode == 'build'
-        run: npm run style:check
-
-      - name: Run tests
-        if: steps.plan.outputs.mode == 'build'
-        run: npm test
-
       - name: Package VSIX
-        if: steps.plan.outputs.mode == 'build'
+        if: needs.ci.outputs.mode == 'build'
         run: npm run package:vsix
 
       - name: Create GitHub Release
-        if: steps.plan.outputs.mode == 'build'
+        if: needs.ci.outputs.mode == 'build'
         uses: softprops/action-gh-release@v2
         with:
-          target_commitish: ${{ steps.plan.outputs.commit }}
+          target_commitish: ${{ needs.ci.outputs.revision }}
           fail_on_unmatched_files: true
-          tag_name: v${{ steps.plan.outputs.version }}
-          name: v${{ steps.plan.outputs.version }}
-          files: remote-device-hub-${{ steps.plan.outputs.version }}.vsix
+          tag_name: v${{ needs.ci.outputs.version }}
+          name: v${{ needs.ci.outputs.version }}
+          files: remote-device-hub-${{ needs.ci.outputs.version }}.vsix
           generate_release_notes: true
 
       # Publish the file users can download from the release, not a rebuild.
       - name: Download the released VSIX
-        if: steps.plan.outputs.mode == 'download'
+        if: needs.ci.outputs.mode == 'download'
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.plan.outputs.version }}
+          VERSION: ${{ needs.ci.outputs.version }}
         run: gh release download "v$VERSION" --pattern "remote-device-hub-$VERSION.vsix"
 
       - name: Publish to the VS Code Marketplace
-        if: steps.plan.outputs.mode
         env:
-          VERSION: ${{ steps.plan.outputs.version }}
+          VERSION: ${{ needs.ci.outputs.version }}
         run: npx vsce publish --oidc --skip-duplicate --packagePath "remote-device-hub-$VERSION.vsix"
